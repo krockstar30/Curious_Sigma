@@ -1,0 +1,1374 @@
+# Curious_Sigma
+Curious for new technology learning 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tally Ledger Scrutiny — Audit Intelligence Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  --bg: #0d1117;
+  --bg2: #161b22;
+  --bg3: #1c2333;
+  --bg4: #21262d;
+  --border: #30363d;
+  --border2: #3d444d;
+  --blue: #1f6feb;
+  --blue-bright: #388bfd;
+  --blue-glow: rgba(31,111,235,0.18);
+  --cyan: #56d4dd;
+  --text: #e6edf3;
+  --text2: #8b949e;
+  --text3: #6e7681;
+  --red: #f85149;
+  --red-bg: rgba(248,81,73,0.12);
+  --red-border: rgba(248,81,73,0.35);
+  --amber: #d29922;
+  --amber-bg: rgba(210,153,34,0.12);
+  --amber-border: rgba(210,153,34,0.35);
+  --green: #3fb950;
+  --green-bg: rgba(63,185,80,0.1);
+  --purple: #bc8cff;
+  --font: 'IBM Plex Sans', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Grid noise texture overlay ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(31,111,235,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 110%, rgba(86,212,221,0.05) 0%, transparent 55%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container { position: relative; z-index: 1; max-width: 1600px; margin: 0 auto; padding: 0 24px 48px; }
+
+/* ── Top Bar ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0 18px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 32px;
+}
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-icon {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--blue) 0%, var(--cyan) 100%);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.brand-text h1 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+}
+.brand-text p {
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  font-family: var(--mono);
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border2);
+  color: var(--text3);
+  background: var(--bg2);
+  letter-spacing: 0.5px;
+}
+
+/* ── Upload Zone ── */
+.upload-section {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 16px;
+  margin-bottom: 24px;
+  align-items: start;
+}
+
+.upload-zone {
+  border: 2px dashed var(--border2);
+  border-radius: 12px;
+  padding: 36px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: var(--bg2);
+  position: relative;
+  overflow: hidden;
+}
+.upload-zone::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, var(--blue-glow) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.upload-zone:hover::before, .upload-zone.drag-over::before { opacity: 1; }
+.upload-zone:hover, .upload-zone.drag-over {
+  border-color: var(--blue);
+  background: var(--bg3);
+}
+.upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.upload-icon { font-size: 36px; margin-bottom: 10px; }
+.upload-zone h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.upload-zone p { font-size: 12px; color: var(--text3); }
+.upload-zone .file-hint {
+  display: inline-block;
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--blue-bright);
+  background: var(--blue-glow);
+  padding: 3px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(56,139,253,0.3);
+}
+.file-loaded {
+  font-size: 12px;
+  color: var(--green);
+  margin-top: 8px;
+  font-family: var(--mono);
+}
+
+/* ── Controls Panel ── */
+.controls-panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.controls-panel h3 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text3);
+  font-family: var(--mono);
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.ctrl-group { margin-bottom: 14px; }
+.ctrl-group label {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text2);
+  margin-bottom: 5px;
+  letter-spacing: 0.3px;
+}
+.ctrl-group input, .ctrl-group select {
+  width: 100%;
+  background: var(--bg4);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 8px 10px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  transition: border-color 0.15s;
+}
+.ctrl-group input:focus, .ctrl-group select:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-glow);
+}
+.ctrl-group .hint {
+  font-size: 10px;
+  color: var(--text3);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+.btn-run {
+  width: 100%;
+  padding: 11px;
+  background: linear-gradient(135deg, var(--blue) 0%, #1158c7 100%);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  letter-spacing: 0.3px;
+}
+.btn-run:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(31,111,235,0.4); }
+.btn-run:active { transform: translateY(0); }
+.btn-run:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* ── Summary Dashboard ── */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: all 0.4s ease;
+}
+.dashboard.visible { opacity: 1; transform: translateY(0); }
+
+.stat-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.stat-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent-color, var(--border2));
+}
+.stat-card.blue { --accent-color: var(--blue); }
+.stat-card.red { --accent-color: var(--red); }
+.stat-card.amber { --accent-color: var(--amber); }
+.stat-card.green { --accent-color: var(--green); }
+.stat-card:hover { border-color: var(--border2); }
+
+.stat-label {
+  font-size: 10px;
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text3);
+  margin-bottom: 8px;
+}
+.stat-value {
+  font-size: 32px;
+  font-weight: 700;
+  font-family: var(--mono);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-card.blue .stat-value { color: var(--blue-bright); }
+.stat-card.red .stat-value { color: var(--red); }
+.stat-card.amber .stat-value { color: var(--amber); }
+.stat-card.green .stat-value { color: var(--green); }
+.stat-sub { font-size: 11px; color: var(--text3); }
+
+/* ── Results Section ── */
+.results-section {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: all 0.4s ease 0.1s;
+}
+.results-section.visible { opacity: 1; transform: translateY(0); }
+
+.results-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--bg3);
+}
+.results-toolbar h2 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+.toolbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  background: var(--bg4);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 0 10px;
+  gap: 6px;
+}
+.search-box input {
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 7px 0;
+  width: 200px;
+}
+.search-box input::placeholder { color: var(--text3); }
+.search-icon { color: var(--text3); font-size: 13px; }
+
+.filter-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border2);
+  background: var(--bg4);
+  color: var(--text2);
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.3px;
+}
+.filter-btn:hover { border-color: var(--border); color: var(--text); }
+.filter-btn.active-all { border-color: var(--blue); color: var(--blue-bright); background: var(--blue-glow); }
+.filter-btn.active-critical { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+.filter-btn.active-warning { border-color: var(--amber); color: var(--amber); background: var(--amber-bg); }
+
+.btn-export {
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(63,185,80,0.4);
+  background: var(--green-bg);
+  color: var(--green);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex; align-items: center; gap: 6px;
+}
+.btn-export:hover { background: rgba(63,185,80,0.18); border-color: var(--green); }
+
+/* ── Table ── */
+.table-wrap { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+thead tr {
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  padding: 10px 14px;
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text3);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s;
+}
+th:hover { color: var(--text2); }
+th .sort-icon { margin-left: 4px; opacity: 0.5; }
+
+tbody tr {
+  border-bottom: 1px solid rgba(48,54,61,0.6);
+  transition: background 0.1s;
+}
+tbody tr:hover { background: rgba(255,255,255,0.02); }
+tbody tr:last-child { border-bottom: none; }
+
+td {
+  padding: 10px 14px;
+  vertical-align: middle;
+  line-height: 1.4;
+}
+
+/* Critical Row */
+tr.row-critical {
+  background: var(--red-bg);
+  border-left: 3px solid var(--red);
+}
+tr.row-critical:hover { background: rgba(248,81,73,0.16); }
+
+/* Warning Row */
+tr.row-warning {
+  background: var(--amber-bg);
+  border-left: 3px solid var(--amber);
+}
+tr.row-warning:hover { background: rgba(210,153,34,0.18); }
+
+.td-name { font-weight: 500; color: var(--text); max-width: 200px; }
+.td-group { color: var(--text2); font-family: var(--mono); font-size: 11px; }
+.td-balance {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-family: var(--mono);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.type-critical {
+  background: var(--red-bg);
+  color: var(--red);
+  border: 1px solid var(--red-border);
+}
+.type-warning {
+  background: var(--amber-bg);
+  color: var(--amber);
+  border: 1px solid var(--amber-border);
+}
+
+.dr-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+}
+.dr-badge.dr { background: rgba(56,139,253,0.15); color: var(--blue-bright); }
+.dr-badge.cr { background: rgba(188,140,255,0.15); color: var(--purple); }
+
+.td-reason {
+  max-width: 360px;
+  color: var(--text2);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.td-suggestion {
+  max-width: 220px;
+  font-size: 11px;
+  color: var(--green);
+  font-family: var(--mono);
+  line-height: 1.4;
+}
+
+/* Empty State */
+.empty-state {
+  padding: 60px 20px;
+  text-align: center;
+}
+.empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-state h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.empty-state p { font-size: 13px; color: var(--text3); }
+
+/* ── Landing State ── */
+.landing {
+  text-align: center;
+  padding: 48px 0 32px;
+}
+.landing h2 {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  background: linear-gradient(135deg, var(--text) 30%, var(--blue-bright) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.landing p { font-size: 14px; color: var(--text3); margin-bottom: 32px; max-width: 600px; margin-left: auto; margin-right: auto; }
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  max-width: 800px;
+  margin: 0 auto 32px;
+  text-align: left;
+}
+.feature-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.feature-card .f-icon { font-size: 18px; margin-bottom: 6px; }
+.feature-card h4 { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+.feature-card p { font-size: 11px; color: var(--text3); line-height: 1.5; }
+
+/* ── Column Map Modal ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  width: 480px;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  transform: scale(0.95);
+  transition: transform 0.2s;
+}
+.modal-overlay.open .modal { transform: scale(1); }
+.modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.modal-header h3 { font-size: 14px; font-weight: 600; }
+.modal-close {
+  background: none; border: none; color: var(--text3); cursor: pointer; font-size: 18px;
+  line-height: 1; padding: 2px;
+}
+.modal-body { padding: 20px; }
+.modal-body p { font-size: 12px; color: var(--text3); margin-bottom: 16px; line-height: 1.5; }
+.col-map-row { display: grid; grid-template-columns: 140px 1fr; gap: 10px; align-items: center; margin-bottom: 10px; }
+.col-map-row label { font-size: 12px; font-weight: 500; font-family: var(--mono); color: var(--text2); }
+.col-map-row select {
+  background: var(--bg4); border: 1px solid var(--border2); border-radius: 6px;
+  padding: 7px 10px; color: var(--text); font-family: var(--mono); font-size: 12px;
+}
+.modal-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+.btn-sm {
+  padding: 7px 14px; border-radius: 6px; font-family: var(--font); font-size: 12px;
+  font-weight: 500; cursor: pointer; transition: all 0.15s;
+}
+.btn-primary { background: var(--blue); border: none; color: white; }
+.btn-primary:hover { background: var(--blue-bright); }
+.btn-ghost { background: none; border: 1px solid var(--border2); color: var(--text2); }
+.btn-ghost:hover { border-color: var(--border); color: var(--text); }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+/* ── Progress ── */
+.progress-bar {
+  height: 2px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 8px 0 0;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(to right, var(--blue), var(--cyan));
+  border-radius: 2px;
+  width: 0%;
+  transition: width 0.4s ease;
+}
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--text);
+  z-index: 200;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.3s ease;
+  max-width: 320px;
+  display: flex; align-items: center; gap: 8px;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .upload-section { grid-template-columns: 1fr; }
+  .dashboard { grid-template-columns: repeat(2, 1fr); }
+  .features-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .dashboard { grid-template-columns: 1fr 1fr; }
+  .topbar-right { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-icon">🔍</div>
+      <div class="brand-text">
+        <h1>Tally Ledger Scrutiny</h1>
+        <p>Audit Intelligence Engine · v2.0</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="badge">SheetJS Powered</span>
+      <span class="badge">Multi-Tier Audit Logic</span>
+      <span class="badge">CA-Grade Rules</span>
+    </div>
+  </div>
+
+  <!-- Landing -->
+  <div class="landing" id="landingState">
+    <h2>Trial Balance Grouping Scrutiny</h2>
+    <p>Upload your Tally-exported Trial Balance to instantly detect critical grouping errors, abnormal balances, and misclassifications across all ledger accounts.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="f-icon">🔴</div>
+        <h4>Critical Error Detection</h4>
+        <p>Bank misclassification, negative cash, suspense balances, fixed asset in expenses</p>
+      </div>
+      <div class="feature-card">
+        <div class="f-icon">🟡</div>
+        <h4>Mapping Intelligence</h4>
+        <p>Loans, liabilities, advances, Trading vs P&L classification with suggested corrections</p>
+      </div>
+      <div class="feature-card">
+        <div class="f-icon">⚖️</div>
+        <h4>Materiality Filter</h4>
+        <p>Set a threshold — warnings below materiality are auto-suppressed, critical errors always shown</p>
+      </div>
+      <div class="feature-card">
+        <div class="f-icon">🏦</div>
+        <h4>Abnormal Balances</h4>
+        <p>Sundry Debtors with CR balance, Sundry Creditors with DR balance flagged instantly</p>
+      </div>
+      <div class="feature-card">
+        <div class="f-icon">📊</div>
+        <h4>Summary Dashboard</h4>
+        <p>At-a-glance metrics: total scanned, critical errors, warnings, and skipped items</p>
+      </div>
+      <div class="feature-card">
+        <div class="f-icon">📥</div>
+        <h4>Excel Export</h4>
+        <p>Download a formatted Excel report of all findings with one click</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload + Controls -->
+  <div class="upload-section">
+    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+      <input type="file" id="fileInput" accept=".xlsx,.xls" onchange="handleFileUpload(event)">
+      <div class="upload-icon">📂</div>
+      <h3>Drop your Tally Trial Balance here</h3>
+      <p>Click to browse or drag & drop an Excel file</p>
+      <span class="file-hint">.xlsx / .xls supported</span>
+      <div id="fileStatus"></div>
+    </div>
+
+    <div class="controls-panel">
+      <h3>⚙ Audit Configuration</h3>
+      <div class="ctrl-group">
+        <label>Materiality Threshold (₹)</label>
+        <input type="number" id="materialityInput" value="0" min="0" step="1000" placeholder="e.g. 10000">
+        <div class="hint">Warnings below this amount are suppressed. Critical errors always shown.</div>
+      </div>
+      <div class="ctrl-group">
+        <label>Balance Column Header</label>
+        <input type="text" id="balanceColHint" value="Closing Balance" placeholder="Closing Balance">
+        <div class="hint">Exact column name in your Excel file.</div>
+      </div>
+      <div class="ctrl-group" style="margin-bottom:16px">
+        <label>Filter View</label>
+        <select id="filterSelect" onchange="applyFilter()">
+          <option value="all">All Issues</option>
+          <option value="critical">Critical Only</option>
+          <option value="warning">Warnings Only</option>
+        </select>
+      </div>
+      <button class="btn-run" id="runBtn" onclick="runScrutiny()" disabled>
+        <span>▶</span> Run Scrutiny
+      </button>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div class="dashboard" id="dashboard">
+    <div class="stat-card blue">
+      <div class="stat-label">Total Scanned</div>
+      <div class="stat-value" id="statTotal">0</div>
+      <div class="stat-sub">Ledger accounts</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Critical Errors</div>
+      <div class="stat-value" id="statCritical">0</div>
+      <div class="stat-sub">Require immediate action</div>
+    </div>
+    <div class="stat-card amber">
+      <div class="stat-label">Warnings</div>
+      <div class="stat-value" id="statWarnings">0</div>
+      <div class="stat-sub">Review & rectify</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Skipped (Immaterial)</div>
+      <div class="stat-value" id="statSkipped">0</div>
+      <div class="stat-sub">Below materiality threshold</div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="results-section" id="resultsSection">
+    <div class="results-toolbar">
+      <h2>📋 Scrutiny Findings</h2>
+      <div class="toolbar-controls">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Search ledger, group, reason..." oninput="applyFilter()">
+        </div>
+        <button class="filter-btn active-all" id="filterAll" onclick="setFilter('all')">All</button>
+        <button class="filter-btn" id="filterCritical" onclick="setFilter('critical')">🔴 Critical</button>
+        <button class="filter-btn" id="filterWarning" onclick="setFilter('warning')">🟡 Warning</button>
+        <button class="btn-export" onclick="exportToExcel()">
+          <span>📥</span> Export Excel
+        </button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="resultsTable">
+        <thead>
+          <tr>
+            <th onclick="sortTable(0)">#</th>
+            <th onclick="sortTable(1)">Ledger Name <span class="sort-icon">⇅</span></th>
+            <th onclick="sortTable(2)">Current Group <span class="sort-icon">⇅</span></th>
+            <th onclick="sortTable(3)">Balance <span class="sort-icon">⇅</span></th>
+            <th>Dr/Cr</th>
+            <th onclick="sortTable(5)">Severity <span class="sort-icon">⇅</span></th>
+            <th>Reason / Finding</th>
+            <th>Suggested Action</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody">
+          <tr><td colspan="8"><div class="empty-state"><div class="empty-icon">📊</div><h3>No results yet</h3><p>Upload a Trial Balance file and click Run Scrutiny</p></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Column Mapping Modal -->
+<div class="modal-overlay" id="colMapModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🗂 Map Your Columns</h3>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <p>We detected the following columns in your file. Please map them to the required fields so the scrutiny engine can process your data correctly.</p>
+      <div id="colMapRows"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn-sm btn-primary" onclick="confirmColumnMap()">Confirm & Proceed</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════
+let rawData = [];
+let allFindings = [];
+let filteredFindings = [];
+let detectedColumns = [];
+let colMap = { ledger: '', group: '', balance: '', drcr: '' };
+let activeFilter = 'all';
+let sortState = { col: -1, dir: 1 };
+
+// ═══════════════════════════════════════════════════════════
+//  FILE UPLOAD
+// ═══════════════════════════════════════════════════════════
+const uploadZone = document.getElementById('uploadZone');
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault(); uploadZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) processFile(file);
+});
+
+function handleFileUpload(e) {
+  const file = e.target.files[0];
+  if (file) processFile(file);
+}
+
+function processFile(file) {
+  if (!file.name.match(/\.(xlsx|xls)$/i)) { showToast('❌ Please upload an .xlsx or .xls file'); return; }
+  document.getElementById('fileStatus').innerHTML = '<div class="file-loaded">⏳ Reading file...</div>';
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const wb = XLSX.read(e.target.result, { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const json = XLSX.utils.sheet_to_json(ws, { defval: '' });
+      if (!json.length) { showToast('❌ File appears empty or unreadable'); return; }
+      rawData = json;
+      detectedColumns = Object.keys(json[0]);
+      document.getElementById('fileStatus').innerHTML = `<div class="file-loaded">✅ ${file.name} — ${json.length} rows loaded</div>`;
+      document.getElementById('runBtn').disabled = false;
+      document.getElementById('landingState').style.display = 'none';
+      autoMapColumns();
+      showToast(`✅ Loaded ${json.length} ledger entries`);
+    } catch(err) { showToast('❌ Error reading file: ' + err.message); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function autoMapColumns() {
+  const cols = detectedColumns.map(c => c.toLowerCase().trim());
+  const find = (keywords) => {
+    for (const kw of keywords) {
+      const idx = cols.findIndex(c => c.includes(kw));
+      if (idx !== -1) return detectedColumns[idx];
+    }
+    return detectedColumns[0] || '';
+  };
+  colMap.ledger  = find(['ledger', 'name', 'account', 'particulars']);
+  colMap.group   = find(['group', 'under', 'category', 'head']);
+  colMap.balance = find(['balance', 'closing', 'amount', 'bal']);
+  colMap.drcr    = find(['dr/cr', 'dr cr', 'drcr', 'type', 'dc', 'debit credit', 'nature']);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  AUDIT RULES ENGINE
+// ═══════════════════════════════════════════════════════════
+
+function norm(s) { return (s || '').toString().toLowerCase().trim(); }
+function includes(s, kw) { return norm(s).includes(norm(kw)); }
+function includesAny(s, arr) { return arr.some(kw => includes(s, kw)); }
+
+const BANK_KEYWORDS = ['bank','hdfc','sbi','icici','axis','kotak','pnb','bob','canara','union bank','current a/c','current account','savings a/c','savings account','yes bank','indusind','idbi','federal','rbl','dcb'];
+const BANK_OD_KEYWORDS = ['overdraft','od account','od a/c','cash credit','cc account','cc a/c'];
+const LOAN_KEYWORDS = ['loan','finance','mortgage','icd','inter corporate','borrowing','term loan','vehicle loan','home loan','business loan'];
+const LIABILITY_KEYWORDS = ['outstanding','payable','accrued','provision','accrual','o/s'];
+const ASSET_KEYWORDS = ['advance','prepaid','deposit','receivable','tds','income tax','refundable'];
+const DIRECT_EXP_KEYWORDS = ['wages','carriage inward','freight inward','factory','fuel','power','coolant','raw material consumption','direct labour','packing material','manufacturing expense'];
+const INDIRECT_EXP_KEYWORDS = ['salary','rent','office expense','audit fee','professional fee','printing','stationery','telephone','internet','electricity','insurance','repair','maintenance','conveyance','travelling','advertisement','donation','miscellaneous expense'];
+const FIXED_ASSET_KEYWORDS = ['machinery','machine','computer','laptop','server','furniture','fixture','vehicle','car','truck','bike','equipment','plant','air conditioner','projector','photocopier'];
+const SUSPENSE_KEYWORDS = ['suspense'];
+
+const BANK_GROUPS = ['bank accounts','bank a/c'];
+const BANK_OD_GROUPS = ['bank od a/c','bank overdraft','bank od accounts'];
+const LOAN_LIABILITY_GROUPS = ['secured loans','unsecured loans','loans (liability)','loan (liability)','secured loan'];
+const LOAN_ASSET_GROUPS = ['loans & advances (asset)','loans and advances (asset)','loan & advances'];
+const LIABILITY_GROUPS = ['current liabilities','provisions','current liabilities & provisions','duties & taxes'];
+const ASSET_GROUPS = ['loans & advances (asset)','loans and advances (asset)','deposits (asset)','current assets'];
+const DIRECT_EXP_GROUPS = ['direct expenses','trading expenses','manufacturing expenses'];
+const INDIRECT_EXP_GROUPS = ['indirect expenses','administrative expenses','selling expenses','selling & distribution'];
+const EXPENSE_GROUPS = [...DIRECT_EXP_GROUPS, ...INDIRECT_EXP_GROUPS];
+const FIXED_ASSET_GROUPS = ['fixed assets','tangible assets','intangible assets','capital work in progress','cwip'];
+const DEBTOR_GROUPS = ['sundry debtors'];
+const CREDITOR_GROUPS = ['sundry creditors'];
+const CASH_GROUPS = ['cash-in-hand','cash in hand'];
+const PURCHASE_GROUPS = ['purchase accounts','purchases accounts'];
+const SALES_GROUPS = ['sales accounts'];
+
+function getBalance(row) {
+  const val = row[colMap.balance];
+  if (val === '' || val === null || val === undefined) return 0;
+  const n = parseFloat((val + '').replace(/[,₹\s]/g, ''));
+  return isNaN(n) ? 0 : Math.abs(n);
+}
+
+function getDrCr(row) {
+  const v = norm(row[colMap.drcr]);
+  if (v === 'dr' || v === 'debit' || v === 'd') return 'DR';
+  if (v === 'cr' || v === 'credit' || v === 'c') return 'CR';
+  // Fallback: check balance column sign
+  const val = (row[colMap.balance] + '').trim();
+  if (val.endsWith('Dr') || val.endsWith('DR')) return 'DR';
+  if (val.endsWith('Cr') || val.endsWith('CR')) return 'CR';
+  const n = parseFloat(val.replace(/[,₹\s]/g, ''));
+  if (!isNaN(n)) return n >= 0 ? 'DR' : 'CR';
+  return 'DR';
+}
+
+function groupIn(group, groupArr) {
+  return groupArr.some(g => norm(group) === norm(g) || norm(group).includes(norm(g)));
+}
+
+function scrutinizeLedger(row, materiality) {
+  const ledger  = (row[colMap.ledger]  || '').toString().trim();
+  const group   = (row[colMap.group]   || '').toString().trim();
+  const balance = getBalance(row);
+  const drcr    = getDrCr(row);
+  const findings = [];
+
+  if (!ledger) return findings;
+
+  // ── TIER 1: CRITICAL ERRORS (bypass materiality) ──
+
+  // 1a. Bank in DR but not in Bank Accounts group
+  if (includesAny(ledger, BANK_KEYWORDS) && drcr === 'DR' && !groupIn(group, [...BANK_GROUPS, ...BANK_OD_GROUPS])) {
+    if (!includesAny(ledger, BANK_OD_KEYWORDS)) {
+      findings.push({
+        severity: 'CRITICAL',
+        reason: `Bank ledger with DR balance is NOT under "Bank Accounts" (currently: "${group}")`,
+        suggestion: 'Move to → Bank Accounts'
+      });
+    }
+  }
+
+  // 1b. Bank OD / CR balance not in Bank OD group
+  if ((includesAny(ledger, BANK_OD_KEYWORDS) || (includesAny(ledger, BANK_KEYWORDS) && drcr === 'CR')) && !groupIn(group, BANK_OD_GROUPS)) {
+    findings.push({
+      severity: 'CRITICAL',
+      reason: `Bank overdraft / CR balance bank ledger NOT under "Bank OD A/c" (currently: "${group}")`,
+      suggestion: 'Move to → Bank OD A/c'
+    });
+  }
+
+  // 1c. Negative Cash (Cash group with CR balance)
+  if (groupIn(group, CASH_GROUPS) && drcr === 'CR' && balance > 0) {
+    findings.push({
+      severity: 'CRITICAL',
+      reason: `Cash-in-hand ledger has a CREDIT balance of ₹${fmt(balance)} — Physically impossible`,
+      suggestion: 'Investigate & reverse entry'
+    });
+  }
+
+  // 1d. Suspense account with non-zero balance
+  if (includesAny(ledger, SUSPENSE_KEYWORDS) && balance > 0) {
+    findings.push({
+      severity: 'CRITICAL',
+      reason: `Suspense A/c has non-zero balance of ₹${fmt(balance)} (${drcr}) — Must be cleared before finalisation`,
+      suggestion: 'Identify & transfer to correct head'
+    });
+  }
+
+  // 1e. Fixed assets in Expenses
+  if (includesAny(ledger, FIXED_ASSET_KEYWORDS) && groupIn(group, [...DIRECT_EXP_GROUPS, ...INDIRECT_EXP_GROUPS])) {
+    findings.push({
+      severity: 'CRITICAL',
+      reason: `Capital asset "${ledger}" is incorrectly expensed under "${group}" — violates capitalisation principle`,
+      suggestion: 'Move to → Fixed Assets / Capital WIP'
+    });
+  }
+
+  // 1f. Purchase/Sales group enforcement
+  if (includesAny(ledger, ['purchase']) && !groupIn(group, PURCHASE_GROUPS) && !groupIn(group, INDIRECT_EXP_GROUPS)) {
+    findings.push({
+      severity: 'CRITICAL',
+      reason: `Ledger with "Purchase" in name is NOT under "Purchase Accounts" (currently: "${group}")`,
+      suggestion: 'Move to → Purchase Accounts'
+    });
+  }
+  if (includesAny(ledger, ['sales']) && !groupIn(group, SALES_GROUPS)) {
+    findings.push({
+      severity: 'CRITICAL',
+      reason: `Ledger with "Sales" in name is NOT under "Sales Accounts" (currently: "${group}")`,
+      suggestion: 'Move to → Sales Accounts'
+    });
+  }
+
+  // ── TIER 2: ABNORMAL BALANCES (always shown) ──
+  if (groupIn(group, DEBTOR_GROUPS) && drcr === 'CR' && balance > 0) {
+    findings.push({
+      severity: 'CRITICAL',
+      reason: `Sundry Debtors ledger has abnormal CREDIT balance of ₹${fmt(balance)} — Suggests advance received or excess payment`,
+      suggestion: 'Reclassify to Advance from Customers / Current Liabilities'
+    });
+  }
+  if (groupIn(group, CREDITOR_GROUPS) && drcr === 'DR' && balance > 0) {
+    findings.push({
+      severity: 'CRITICAL',
+      reason: `Sundry Creditors ledger has abnormal DEBIT balance of ₹${fmt(balance)} — Suggests advance paid or excess payment`,
+      suggestion: 'Reclassify to Advance to Suppliers / Loans & Advances (Asset)'
+    });
+  }
+
+  // ── TIER 3: WARNINGS (subject to materiality) ──
+  if (balance < materiality && materiality > 0) return findings; // suppress warnings if immaterial
+
+  // 3a. Loan with CR balance not in loan liability groups
+  if (includesAny(ledger, LOAN_KEYWORDS) && drcr === 'CR' && !groupIn(group, LOAN_LIABILITY_GROUPS)) {
+    findings.push({
+      severity: 'WARNING',
+      reason: `Loan/Finance ledger with CR balance should be under Secured/Unsecured Loans (currently: "${group}")`,
+      suggestion: 'Move to → Secured Loans or Unsecured Loans'
+    });
+  }
+
+  // 3b. Loan with DR balance not in loan asset groups
+  if (includesAny(ledger, LOAN_KEYWORDS) && drcr === 'DR' && !groupIn(group, LOAN_ASSET_GROUPS)) {
+    findings.push({
+      severity: 'WARNING',
+      reason: `Loan given / advance (DR balance) should be under Loans & Advances (Asset) (currently: "${group}")`,
+      suggestion: 'Move to → Loans & Advances (Asset)'
+    });
+  }
+
+  // 3c. Liabilities & Payables mapping
+  if (includesAny(ledger, LIABILITY_KEYWORDS) && !groupIn(group, [...LIABILITY_GROUPS, ...CREDITOR_GROUPS])) {
+    findings.push({
+      severity: 'WARNING',
+      reason: `Outstanding/Payable/Provision ledger "${ledger}" may not be correctly mapped (currently: "${group}")`,
+      suggestion: 'Move to → Current Liabilities or Provisions'
+    });
+  }
+
+  // 3d. Advance/Prepaid/TDS/Receivable
+  if (includesAny(ledger, ASSET_KEYWORDS) && !groupIn(group, [...ASSET_GROUPS, ...DEBTOR_GROUPS])) {
+    findings.push({
+      severity: 'WARNING',
+      reason: `Advance/Prepaid/TDS/Receivable ledger may not be correctly mapped (currently: "${group}")`,
+      suggestion: 'Move to → Loans & Advances (Asset) or Deposits (Asset)'
+    });
+  }
+
+  // 3e. Direct Expenses mapping
+  if (includesAny(ledger, DIRECT_EXP_KEYWORDS) && !groupIn(group, DIRECT_EXP_GROUPS)) {
+    findings.push({
+      severity: 'WARNING',
+      reason: `Direct expense "${ledger}" is NOT in Direct Expenses group (currently: "${group}") — affects Gross Profit`,
+      suggestion: 'Move to → Direct Expenses'
+    });
+  }
+
+  // 3f. Indirect Expenses mapping
+  if (includesAny(ledger, INDIRECT_EXP_KEYWORDS) && !groupIn(group, INDIRECT_EXP_GROUPS)) {
+    findings.push({
+      severity: 'WARNING',
+      reason: `Indirect/Admin expense "${ledger}" is NOT in Indirect Expenses group (currently: "${group}") — affects Net Profit`,
+      suggestion: 'Move to → Indirect Expenses'
+    });
+  }
+
+  // 3g. Depreciation in wrong group
+  if (includes(ledger, 'depreciation') && groupIn(group, FIXED_ASSET_GROUPS)) {
+    findings.push({
+      severity: 'WARNING',
+      reason: `Depreciation ledger is under Fixed Assets group — should be an Expense`,
+      suggestion: 'Move to → Indirect Expenses (Depreciation)'
+    });
+  }
+
+  return findings;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MAIN SCRUTINY RUNNER
+// ═══════════════════════════════════════════════════════════
+function runScrutiny() {
+  if (!rawData.length) { showToast('❌ No data loaded'); return; }
+
+  const materiality = parseFloat(document.getElementById('materialityInput').value) || 0;
+  allFindings = [];
+  let skipped = 0;
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span>⏳</span> Analysing...';
+
+  // Animate progress
+  let prog = 0;
+  const pf = document.getElementById('progressFill');
+  pf.style.width = '0%';
+  const progInterval = setInterval(() => {
+    prog = Math.min(prog + 4, 85);
+    pf.style.width = prog + '%';
+  }, 30);
+
+  setTimeout(() => {
+    rawData.forEach((row, idx) => {
+      const ledger = (row[colMap.ledger] || '').toString().trim();
+      if (!ledger) return;
+      const balance = getBalance(row);
+      const drcr = getDrCr(row);
+      const group = (row[colMap.group] || '').toString().trim();
+      const findings = scrutinizeLedger(row, materiality);
+
+      // Check if this row was skipped due to materiality (any warning rule would apply but balance < threshold)
+      if (balance < materiality && materiality > 0) {
+        // only count as skipped if at least one warning *would* have fired
+        const withoutMateriality = scrutinizeLedger(row, 0);
+        const wouldHaveWarnings = withoutMateriality.some(f => f.severity === 'WARNING');
+        if (wouldHaveWarnings) skipped++;
+      }
+
+      findings.forEach(f => {
+        allFindings.push({
+          idx: allFindings.length + 1,
+          ledger, group, balance, drcr, ...f
+        });
+      });
+    });
+
+    clearInterval(progInterval);
+    pf.style.width = '100%';
+
+    // Stats
+    const criticals = allFindings.filter(f => f.severity === 'CRITICAL').length;
+    const warnings  = allFindings.filter(f => f.severity === 'WARNING').length;
+    document.getElementById('statTotal').textContent    = rawData.length;
+    document.getElementById('statCritical').textContent = criticals;
+    document.getElementById('statWarnings').textContent = warnings;
+    document.getElementById('statSkipped').textContent  = skipped;
+
+    document.getElementById('dashboard').classList.add('visible');
+    document.getElementById('resultsSection').classList.add('visible');
+
+    filteredFindings = [...allFindings];
+    renderTable(filteredFindings);
+
+    btn.disabled = false;
+    btn.innerHTML = '<span>✅</span> Re-run Scrutiny';
+    showToast(`✅ Scrutiny complete — ${criticals} critical errors, ${warnings} warnings found`);
+
+    setTimeout(() => { pf.style.width = '0%'; }, 1000);
+
+    document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 400);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TABLE RENDERING
+// ═══════════════════════════════════════════════════════════
+function fmt(n) {
+  if (!n && n !== 0) return '—';
+  return Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function renderTable(data) {
+  const tbody = document.getElementById('resultsBody');
+  if (!data.length) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state">
+      <div class="empty-icon">✅</div>
+      <h3>No issues found</h3>
+      <p>All ledgers passed scrutiny under current rules and materiality threshold</p>
+    </div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map((f, i) => `
+    <tr class="row-${f.severity.toLowerCase()}">
+      <td style="color:var(--text3);font-family:var(--mono);font-size:11px">${i+1}</td>
+      <td class="td-name" title="${f.ledger}">${truncate(f.ledger, 30)}</td>
+      <td class="td-group" title="${f.group}">${truncate(f.group, 25)}</td>
+      <td class="td-balance" style="color:${f.drcr==='DR'?'var(--blue-bright)':'var(--purple)'}">₹ ${fmt(f.balance)}</td>
+      <td><span class="dr-badge ${f.drcr.toLowerCase()}">${f.drcr}</span></td>
+      <td><span class="type-badge type-${f.severity.toLowerCase()}">${f.severity === 'CRITICAL' ? '🔴' : '🟡'} ${f.severity}</span></td>
+      <td class="td-reason">${f.reason}</td>
+      <td class="td-suggestion">${f.suggestion}</td>
+    </tr>
+  `).join('');
+}
+
+function truncate(s, n) {
+  return s.length > n ? s.slice(0, n) + '…' : s;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  FILTER & SEARCH
+// ═══════════════════════════════════════════════════════════
+function setFilter(type) {
+  activeFilter = type;
+  ['All','Critical','Warning'].forEach(t => {
+    const btn = document.getElementById('filter' + t);
+    btn.className = 'filter-btn';
+  });
+  document.getElementById('filter' + activeFilter.charAt(0).toUpperCase() + activeFilter.slice(1)).className =
+    'filter-btn active-' + activeFilter;
+  document.getElementById('filterSelect').value = activeFilter;
+  applyFilter();
+}
+
+function applyFilter() {
+  const search = norm(document.getElementById('searchInput').value);
+  const type = document.getElementById('filterSelect').value;
+  activeFilter = type;
+
+  filteredFindings = allFindings.filter(f => {
+    if (type === 'critical' && f.severity !== 'CRITICAL') return false;
+    if (type === 'warning' && f.severity !== 'WARNING') return false;
+    if (search && !norm(f.ledger).includes(search) && !norm(f.group).includes(search) &&
+        !norm(f.reason).includes(search) && !norm(f.suggestion).includes(search)) return false;
+    return true;
+  });
+  renderTable(filteredFindings);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SORT
+// ═══════════════════════════════════════════════════════════
+function sortTable(col) {
+  const keys = ['idx', 'ledger', 'group', 'balance', 'drcr', 'severity'];
+  if (sortState.col === col) sortState.dir *= -1;
+  else { sortState.col = col; sortState.dir = 1; }
+  filteredFindings.sort((a, b) => {
+    const av = a[keys[col]], bv = b[keys[col]];
+    if (typeof av === 'number') return (av - bv) * sortState.dir;
+    return (av + '').localeCompare(bv + '') * sortState.dir;
+  });
+  renderTable(filteredFindings);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  EXPORT TO EXCEL
+// ═══════════════════════════════════════════════════════════
+function exportToExcel() {
+  if (!allFindings.length) { showToast('❌ No findings to export'); return; }
+  const data = [
+    ['#', 'Ledger Name', 'Current Group', 'Closing Balance (₹)', 'Dr/Cr', 'Severity', 'Reason / Finding', 'Suggested Action']
+  ];
+  filteredFindings.forEach((f, i) => {
+    data.push([i+1, f.ledger, f.group, f.balance, f.drcr, f.severity, f.reason, f.suggestion]);
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(data);
+
+  // Column widths
+  ws['!cols'] = [
+    {wch:5},{wch:30},{wch:25},{wch:18},{wch:8},{wch:12},{wch:60},{wch:35}
+  ];
+
+  // Style header row
+  const range = XLSX.utils.decode_range(ws['!ref']);
+  for (let C = range.s.c; C <= range.e.c; C++) {
+    const cellRef = XLSX.utils.encode_cell({ r: 0, c: C });
+    if (!ws[cellRef]) continue;
+    ws[cellRef].s = {
+      font: { bold: true, color: { rgb: 'FFFFFF' } },
+      fill: { fgColor: { rgb: '1F6FEB' } },
+      alignment: { horizontal: 'center', vertical: 'center', wrapText: true }
+    };
+  }
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Ledger Scrutiny');
+
+  // Summary sheet
+  const summaryData = [
+    ['Tally Ledger Scrutiny Report'],
+    ['Generated on', new Date().toLocaleString()],
+    [''],
+    ['Total Ledgers Scanned', rawData.length],
+    ['Critical Errors', allFindings.filter(f => f.severity==='CRITICAL').length],
+    ['Warnings', allFindings.filter(f => f.severity==='WARNING').length],
+    ['Materiality Threshold (₹)', document.getElementById('materialityInput').value || 0],
+  ];
+  const ws2 = XLSX.utils.aoa_to_sheet(summaryData);
+  ws2['!cols'] = [{wch:30},{wch:20}];
+  XLSX.utils.book_append_sheet(wb, ws2, 'Summary');
+
+  XLSX.writeFile(wb, `Ledger_Scrutiny_${new Date().toISOString().slice(0,10)}.xlsx`);
+  showToast('📥 Excel report exported successfully');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  COLUMN MAP MODAL
+// ═══════════════════════════════════════════════════════════
+function openColumnMap() {
+  const modal = document.getElementById('colMapModal');
+  const container = document.getElementById('colMapRows');
+  const fields = [
+    { key: 'ledger',  label: 'Ledger Name' },
+    { key: 'group',   label: 'Under Group' },
+    { key: 'balance', label: 'Closing Balance' },
+    { key: 'drcr',    label: 'Dr/Cr' },
+  ];
+  container.innerHTML = fields.map(f => `
+    <div class="col-map-row">
+      <label>${f.label}</label>
+      <select id="map_${f.key}">
+        ${detectedColumns.map(c => `<option value="${c}" ${c === colMap[f.key] ? 'selected' : ''}>${c}</option>`).join('')}
+      </select>
+    </div>
+  `).join('');
+  modal.classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('colMapModal').classList.remove('open');
+}
+
+function confirmColumnMap() {
+  colMap.ledger  = document.getElementById('map_ledger').value;
+  colMap.group   = document.getElementById('map_group').value;
+  colMap.balance = document.getElementById('map_balance').value;
+  colMap.drcr    = document.getElementById('map_drcr').value;
+  closeModal();
+  showToast('✅ Column mapping saved');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ADD COLUMN MAP BUTTON TO TOOLBAR
+// ═══════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  // Inject map columns button
+  const toolbar = document.querySelector('.toolbar-controls');
+  const mapBtn = document.createElement('button');
+  mapBtn.className = 'filter-btn';
+  mapBtn.style.cssText = 'border-color:rgba(86,212,221,0.4);color:var(--cyan)';
+  mapBtn.innerHTML = '🗂 Map Cols';
+  mapBtn.onclick = openColumnMap;
+  toolbar.insertBefore(mapBtn, toolbar.firstChild);
+});
+</script>
+</body>
+</html>
